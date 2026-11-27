@@ -10,6 +10,7 @@ export default function PublicNav() {
     { to: '/observatory', label: 'Observatory' },
     { to: '/explore', label: 'Explorer' },
     { to: '/test', label: 'Test Domain' },
+    { to: '/submit', label: 'Submit' },
     { to: '/methodology', label: 'Methodology' },
     { to: '/transparency', label: 'About' },
   ]

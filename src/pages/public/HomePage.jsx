@@ -201,6 +201,9 @@ export default function HomePage() {
             <Link to="/observatory" className="btn-secondary flex items-center gap-2 text-xs">
               Observatory <ArrowRight size={12} />
             </Link>
+            <Link to="/submit" className="btn-ghost flex items-center gap-2 text-xs">
+              Add to Monitoring
+            </Link>
           </div>
         </div>
       </section>

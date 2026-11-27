@@ -311,6 +311,8 @@ export default function ObservatoryPage() {
   const navigate = useNavigate()
   const { data: statsData, loading, error, reload } = useApi(() => api.getStats())
   const stats = statsData?.data || statsData || null
+  const indexNames = (stats?.by_index || []).filter(x => x.key !== 'other').map(x => x.index)
+  const hasOther = (stats?.by_index || []).some(x => x.key === 'other')
   const [trendPeriod, setTrendPeriod] = useState('daily')
 
   const topCountries = useMemo(() =>
@@ -331,8 +333,8 @@ export default function ObservatoryPage() {
           <p className="section-title mb-3">Global Intelligence</p>
           <h1 className="page-title mb-2">PQC Readiness Observatory</h1>
           <p className="text-sm text-secondary max-w-xl">
-            Real-time post-quantum cryptography readiness across {stats?.total_scored ?? '…'} major organisations
-            from S&P 500 and STOXX Europe 600.
+            Real-time post-quantum cryptography readiness across {stats?.total_scored ?? '…'} organisations
+            {indexNames.length > 0 && <>, including the constituents of {indexNames.join(', ')}</>}.
             {stats?.last_scan_at && (
               <span className="text-muted ml-1">Last scan: {formatDateShort(stats.last_scan_at)}.</span>
             )}
@@ -358,7 +360,9 @@ export default function ObservatoryPage() {
             <Link to="/explore" className="card px-4 py-4 flex flex-col justify-center hover:ring-1 hover:ring-accent/30 transition-all group">
               <div className="text-2xl font-light text-primary group-hover:text-accent transition-colors">{stats.total_scored ?? stats.active_domains}</div>
               <div className="stat-label">Organisations</div>
-              <div className="text-[10px] text-muted mt-1">S&P 500 + STOXX 600</div>
+              <div className="text-[10px] text-muted mt-1">
+                {indexNames.length} stock {indexNames.length === 1 ? 'index' : 'indices'}{hasOther ? ' + other' : ''}
+              </div>
             </Link>
             <div className="card px-4 py-4 flex flex-col justify-center">
               {(() => {
@@ -514,7 +518,8 @@ export default function ObservatoryPage() {
           {/* ── CTA ── */}
           <div className="flex items-center justify-between border-t border-void pt-6">
             <p className="text-xs text-muted">
-              Monitoring {stats.active_domains} domains across S&P 500 and STOXX Europe 600.
+              Monitoring {stats.active_domains} domains across {indexNames.length} stock indices
+              {hasOther ? ' and other tracked organisations' : ''}.
               Scans run daily at 02:00 UTC.
             </p>
             <div className="flex gap-3">

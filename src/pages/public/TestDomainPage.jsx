@@ -248,6 +248,19 @@ export default function TestDomainPage() {
             <BenchmarkPanel myScore={result.score} sector={sector} country={country} stats={stats} />
           )}
 
+          {/* Continuous monitoring CTA */}
+          <div className="card p-5 flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <div className="text-xs font-medium text-primary mb-1">Track {result.domain} over time</div>
+              <p className="text-xs text-secondary">
+                This was a one-off scan. Submit the domain to have it scanned daily and added to the Observatory.
+              </p>
+            </div>
+            <Link to={`/submit?domain=${encodeURIComponent(result.domain)}`} className="btn-secondary text-xs flex-shrink-0">
+              Submit for monitoring
+            </Link>
+          </div>
+
           {/* Transport + Certificate */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {result.transport && (
