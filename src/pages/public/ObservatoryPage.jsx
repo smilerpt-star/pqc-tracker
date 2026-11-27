@@ -336,6 +336,11 @@ export default function ObservatoryPage() {
             {stats?.last_scan_at && (
               <span className="text-muted ml-1">Last scan: {formatDateShort(stats.last_scan_at)}.</span>
             )}
+            {stats?.unreachable_count > 0 && (
+              <span className="text-muted ml-1">
+                {stats.unreachable_count} unreachable domain{stats.unreachable_count === 1 ? '' : 's'} excluded from the figures.
+              </span>
+            )}
           </p>
         </div>
         <button onClick={reload} className="btn-ghost flex items-center gap-2 flex-shrink-0">

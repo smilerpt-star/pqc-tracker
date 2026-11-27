@@ -215,6 +215,13 @@ export default function TestDomainPage() {
                 <StatusBadge status={result.status} />
               </div>
             </div>
+            {result.status === 'unreachable' ? (
+              <div className="mt-5 text-xs text-secondary leading-relaxed">
+                No HTTPS service answered on <span className="text-primary">{result.domain}</span> or{' '}
+                <span className="text-primary">www.{result.domain}</span> (port 443), so there is nothing to measure.
+                Check the domain name, or try again later if the site is temporarily down.
+              </div>
+            ) : (
             <div className="mt-5">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs text-muted tracking-wider uppercase">PQC Readiness Score</span>
@@ -233,10 +240,13 @@ export default function TestDomainPage() {
                 <span>Legacy</span><span>Transitioning</span><span>PQC-Active</span>
               </div>
             </div>
+            )}
           </div>
 
           {/* Benchmark */}
-          <BenchmarkPanel myScore={result.score} sector={sector} country={country} stats={stats} />
+          {result.score !== null && result.score !== undefined && (
+            <BenchmarkPanel myScore={result.score} sector={sector} country={country} stats={stats} />
+          )}
 
           {/* Transport + Certificate */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

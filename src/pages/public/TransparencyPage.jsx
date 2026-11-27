@@ -32,7 +32,8 @@ export default function TransparencyPage() {
           <p className="text-xs text-secondary leading-relaxed mb-4">
             PQC Readiness Tracker performs automated daily scans of internet-facing domains to
             measure their post-quantum cryptographic readiness. If your domain is in our dataset,
-            it is being scanned once per day via a standard TLS handshake to port 443.
+            it is being scanned once per day via a standard TLS handshake to port 443 (on the listed
+            domain, or on its www. host if the domain itself does not answer).
           </p>
           <p className="text-xs text-secondary leading-relaxed">
             This is equivalent to what any web browser or TLS client does when connecting to your server.

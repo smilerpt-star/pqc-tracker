@@ -18,6 +18,25 @@ function DataRow({ label, value, sub }) {
         <div className="text-xs text-primary">{value}</div>
         {sub && <div className="text-[10px] text-muted mt-0.5">{sub}</div>}
       </div>
+
+      <Section title="Methodology Changes">
+        <div className="card overflow-hidden">
+          <table className="w-full">
+            <tbody>
+              {[
+                ['tls-pqc-v3', 'Nov 2026', 'Added the www. fallback and the unreachable status. Before v3, a domain whose bare host did not answer on port 443 was recorded with a score of 0 (Legacy) without being measured; around 5% of tracked domains were affected at the time of the change. Those historical runs are kept as recorded and are identifiable by their version.'],
+                ['tls-pqc-v2', 'Mar 2026', 'Previous version. Same scoring weights; only the bare domain was scanned.'],
+              ].map(([v, date, text]) => (
+                <tr key={v} className="table-row align-top">
+                  <td className="table-cell text-xs font-mono text-primary whitespace-nowrap">{v}</td>
+                  <td className="table-cell text-xs text-muted whitespace-nowrap">{date}</td>
+                  <td className="table-cell text-xs text-secondary">{text}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
     </div>
   )
 }
@@ -74,8 +93,9 @@ export default function MethodologyPage() {
 
       <Section title="Scoring System">
         <p className="text-xs text-secondary mb-5 leading-relaxed">
-          Each scan produces a composite score from 0 to 100. The score reflects the current state of
-          post-quantum readiness based on observable TLS and certificate properties.
+          Each scan produces a composite score on a 0–100 scale (the highest attainable score is 97).
+          Key exchange carries most of the weight because it is the only component that protects
+          traffic captured today against future quantum decryption (harvest-now, decrypt-later).
         </p>
 
         <div className="card overflow-hidden mb-6">
@@ -84,17 +104,15 @@ export default function MethodologyPage() {
               <tr className="border-b border-void">
                 <th className="table-header text-left">Category</th>
                 <th className="table-header text-right">Max Points</th>
-                <th className="table-header text-left hidden md:table-cell">Rationale</th>
+                <th className="table-header text-left hidden md:table-cell">How points are awarded</th>
               </tr>
             </thead>
             <tbody>
               {[
-                ['TLS Version (1.3)', '20', 'TLS 1.3 is required for PQC hybrid key exchange'],
-                ['PQC Key Exchange (ML-KEM)', '40', 'Active use of NIST-standardised post-quantum KEM'],
-                ['Hybrid Key Exchange', '10', 'PQC+classical hybrid scheme (transition best practice)'],
-                ['Forward Secrecy', '15', 'Ephemeral key exchange — limits retroactive decryption exposure'],
-                ['Certificate Algorithm', '10', 'ECDSA preferred over RSA for smaller quantum attack surface'],
-                ['DANE / TLSA', '5', 'DNS-based certificate pinning as defence-in-depth'],
+                ['Key Exchange', '60', 'Hybrid post-quantum (ML-KEM, e.g. X25519MLKEM768): 60 · classical TLS 1.3 group: 15 · classical ECDHE: 10 · DHE: 8'],
+                ['TLS Version', '20', 'TLS 1.3: 20 · TLS 1.2: 5 · older: 0 — TLS 1.3 is a prerequisite for PQC key exchange'],
+                ['Certificate', '12', 'ECDSA: 12 · RSA ≥ 4096: 8 · RSA ≥ 2048: 5 — classical certificates are expected during the transition'],
+                ['DANE / TLSA', '5', 'TLSA record published (DNS-based certificate pinning) as defence-in-depth'],
               ].map(([cat, pts, rationale]) => (
                 <tr key={cat} className="table-row">
                   <td className="table-cell text-xs text-primary">{cat}</td>
@@ -121,15 +139,42 @@ export default function MethodologyPage() {
         </div>
       </Section>
 
+      <Section title="Which Host We Scan">
+        <p className="text-xs text-secondary mb-4 leading-relaxed">
+          Each organisation is tracked by one domain. Many organisations only serve HTTPS on the
+          <span className="text-primary"> www.</span> host, so the scanner picks the host that actually answers:
+        </p>
+        <ol className="space-y-2 mb-5">
+          {[
+            ['1', 'The listed domain on port 443 (e.g. example.com).'],
+            ['2', 'If it does not accept a TLS connection: www.<domain> on port 443 (e.g. www.example.com).'],
+            ['3', 'If neither answers: one more attempt on the listed domain, to absorb a transient failure.'],
+          ].map(([n, t]) => (
+            <li key={n} className="flex items-start gap-3 text-xs text-secondary">
+              <span className="font-mono text-accent/70 flex-shrink-0">{n}.</span>{t}
+            </li>
+          ))}
+        </ol>
+        <div className="card p-4">
+          <div className="text-xs font-medium text-primary mb-1">Unreachable</div>
+          <p className="text-[11px] text-muted leading-relaxed">
+            If no host answers, the scan is recorded as <span className="text-primary">unreachable</span>. It gets
+            no score and is excluded from every readiness figure (averages, tiers, trends, rankings) until the
+            host answers again. The Observatory shows how many domains are currently excluded. An unreachable
+            site is not evidence of weak cryptography, so it is not penalised.
+          </p>
+        </div>
+      </Section>
+
       <Section title="Technical Stack">
         <div className="card p-5">
           {[
             ['Scanner', 'openssl s_client (OpenSSL 3.5.0)', 'Built with ML-KEM and hybrid PQC support'],
             ['PQC Detection', 'ML-KEM-768 (FIPS 203)', 'NIST-standardised post-quantum KEM, client-side advertisement'],
-            ['Scan Method', 'External passive TLS handshake', 'Port 443 only. No exploitation. No data injection.'],
+            ['Scan Method', 'External passive TLS handshake', 'Port 443 on the listed domain, or its www. host. No exploitation. No data injection.'],
             ['Scan Frequency', 'Daily (automated scheduler)', 'Runs at configurable UTC time per domain'],
             ['Data Retention', 'Full run history retained', 'Enables longitudinal trend analysis'],
-            ['Score Version', 'tls-pqc-v2', 'Versioned scoring ensures historical comparability'],
+            ['Score Version', 'tls-pqc-v3', 'Recorded on every scan so results can be compared across methodology changes'],
           ].map(([label, value, sub]) => (
             <DataRow key={label} label={label} value={value} sub={sub} />
           ))}
@@ -143,6 +188,8 @@ export default function MethodologyPage() {
             { level: 'info', text: 'PQC detection depends on TLS negotiation — a server must actively support and advertise ML-KEM for it to be detected.' },
             { level: 'warn', text: 'A high score does not mean a domain is fully quantum-secure. Internal systems, non-TLS protocols, and upstream dependencies are not evaluated.' },
             { level: 'info', text: 'Scores reflect the state at scan time. Infrastructure can change between scans.' },
+            { level: 'info', text: 'One host is scanned per organisation. Other subdomains (login, API, mail) may be configured differently.' },
+            { level: 'info', text: 'A site that is down on scan day is excluded from that day\'s figures rather than scored.' },
           ].map((item, i) => {
             const Icon = item.level === 'warn' ? AlertTriangle : Info
             const color = item.level === 'warn' ? 'text-warn' : 'text-accent/70'
