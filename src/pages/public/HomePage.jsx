@@ -19,13 +19,12 @@ export default function HomePage() {
   useEffect(() => {
     async function load() {
       try {
-        const [domains, runs] = await Promise.all([
-          api.getDomains().then(unwrap),
-          api.getRuns().then(unwrap),
-        ])
+        // One small precomputed snapshot instead of downloading every domain and
+        // the latest 1000 runs just to count them.
+        const st = unwrap(await api.getStats()) || {}
         setStats({
-          domains: Array.isArray(domains) ? domains.filter(d => d.active !== false).length : '—',
-          runs: Array.isArray(runs) ? runs.length : '—',
+          domains: st.active_domains ?? '—',
+          runs: st.total_scans != null ? Number(st.total_scans).toLocaleString('en-US') : '—',
         })
       } catch {}
     }
