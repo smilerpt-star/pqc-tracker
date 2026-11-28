@@ -24,6 +24,7 @@ function DataRow({ label, value, sub }) {
           <table className="w-full">
             <tbody>
               {[
+                ['history restated', 'Nov 2026', '10,126 runs recorded by tls-pqc-v2 with a score of 0 but no TLS connection (no TLS version captured) were reclassified as unreachable under v3 rules. No real measurement had scored 0. The original value is kept in each run record. Trends became chain-linked (see How Trends Are Calculated).'],
                 ['tls-pqc-v3', 'Nov 2026', 'Added the www. fallback and the unreachable status. Before v3, a domain whose bare host did not answer on port 443 was recorded with a score of 0 (Legacy) without being measured; around 5% of tracked domains were affected at the time of the change. Those historical runs are kept as recorded and are identifiable by their version.'],
                 ['tls-pqc-v2', 'Mar 2026', 'Previous version. Same scoring weights; only the bare domain was scanned.'],
               ].map(([v, date, text]) => (
@@ -137,6 +138,27 @@ export default function MethodologyPage() {
             </div>
           ))}
         </div>
+      </Section>
+
+      <Section title="How Trends Are Calculated">
+        <p className="text-xs text-secondary mb-3 leading-relaxed">
+          The set of tracked organisations changes over time: index constituents are refreshed,
+          companies that leave an index move to "Other", and new indices or approved submissions are
+          added. A plain daily average would jump whenever that set changes, even if no organisation
+          changed its configuration.
+        </p>
+        <p className="text-xs text-secondary mb-3 leading-relaxed">
+          The trend chart is therefore <span className="text-primary">chain-linked</span>, as stock
+          indices are: each day's change is the average change of the organisations scanned on both
+          that day and the previous scan day, and those changes are accumulated from the first day.
+          Organisations joining or leaving move the line only once they have two consecutive
+          measurements, and only by how much they actually changed.
+        </p>
+        <p className="text-xs text-secondary leading-relaxed">
+          The plain average for each point is shown in the chart tooltip. Headline figures (average
+          score, tier shares) describe the current dataset as it is today. Day-over-day deltas by
+          country and sector are also like-for-like.
+        </p>
       </Section>
 
       <Section title="Which Host We Scan">

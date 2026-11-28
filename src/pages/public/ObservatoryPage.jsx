@@ -153,6 +153,23 @@ function DonutChart({ data, avgScore }) {
 
 // ── Trend chart ───────────────────────────────────────────────────────────────
 
+// Events that change what is measured. Shown on the trend so a reader can tell a
+// methodology/universe change from a real change in readiness.
+const TREND_EVENTS = [
+  { date: '2026-09-26', label: 'Scans resumed (gap since 20 Aug)' },
+  { date: '2026-11-27', label: '+5 indices · method v3' },
+]
+
+function eventIndex(data, dateKey, period, evDate) {
+  if (!data.length) return -1
+  const key = period === 'monthly' ? evDate.slice(0, 7) : evDate
+  const keys = data.map(d => String(d[dateKey]).slice(0, period === 'monthly' ? 7 : 10))
+  if (key < keys[0] || (period === 'daily' && key > keys[keys.length - 1])) return -1
+  let idx = -1
+  keys.forEach((k, i) => { if (k <= key) idx = i })
+  return idx
+}
+
 const PERIODS = [
   { key: 'daily',   label: 'Daily',   dataKey: 'trend_daily',   dateKey: 'day'   },
   { key: 'weekly',  label: 'Weekly',  dataKey: 'trend_weekly',  dateKey: 'week'  },
@@ -253,6 +270,21 @@ function TrendChart({ stats, period }) {
           />
         )}
 
+        {/* Methodology / universe events */}
+        {TREND_EVENTS.map(ev => {
+          const i = eventIndex(data, periodCfg.dateKey, period, ev.date)
+          if (i < 0) return null
+          return (
+            <g key={ev.date}>
+              <line x1={pts[i].x} y1={PAD_T} x2={pts[i].x} y2={PAD_T + iH}
+                stroke="#f59e0b80" strokeWidth="1" strokeDasharray="2,2" />
+              <text x={Math.min(pts[i].x + 3, W - 4)} y={PAD_T + 6}
+                textAnchor={pts[i].x > W * 0.7 ? 'end' : 'start'}
+                fill="#f59e0b" fontSize="6.5">{ev.label}</text>
+            </g>
+          )
+        })}
+
         {/* Data points */}
         {pts.map((p, i) => (
           <circle
@@ -297,7 +329,10 @@ function TrendChart({ stats, period }) {
             </div>
             <div className="text-xl font-mono font-light" style={{ color }}>{score}</div>
             <div className="text-[10px] text-muted">avg score · <span style={{ color }}>{tier}</span></div>
-            <div className="text-[10px] text-muted mt-0.5">{d.count} runs</div>
+            {d.raw_avg != null && d.raw_avg !== score && (
+              <div className="text-[10px] text-muted mt-0.5">plain average: {d.raw_avg}</div>
+            )}
+            <div className="text-[10px] text-muted mt-0.5">{d.count} organisations measured</div>
           </div>
         )
       })()}
@@ -448,6 +483,13 @@ export default function ObservatoryPage() {
             </div>
             <div className="px-4 py-4">
               <TrendChart stats={stats} period={trendPeriod} />
+              {stats.trend_method === 'chain-linked' && (
+                <p className="text-[10px] text-muted mt-3 leading-relaxed">
+                  Like-for-like trend: each day's change is measured only on organisations scanned on both
+                  days, so organisations joining or leaving the dataset do not move the line.{' '}
+                  <Link to="/methodology" className="text-accent/70 hover:text-accent underline">How it works</Link>
+                </p>
+              )}
             </div>
           </div>
 
